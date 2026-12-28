@@ -21,6 +21,7 @@ Installation steps - simple:
 2. Open the Files application.
 3. Locate the downloaded .apk file.
 4. Tap the file to install.
+5. Expand any warning messages to allow installation.
 
 Uninstallation steps:
 
