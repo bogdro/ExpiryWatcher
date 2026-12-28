@@ -26,6 +26,7 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 
 import java.io.File;
@@ -52,6 +53,8 @@ public class DbImportManager {
 
     private static final int BACKUPS_TO_KEEP = 3;
 
+    private static final int NO_ERROR = 0;
+
     private final ComponentActivity activity;
 
     public DbImportManager(ComponentActivity activity) {
@@ -69,10 +72,11 @@ public class DbImportManager {
                 return;
             }
 
-            if (!isValidExport(candidate)) {
+            int errorRes = findImportError(candidate);
+            if (errorRes != NO_ERROR) {
                 candidate.delete();
                 activity.runOnUiThread(() ->
-                        Toast.makeText(activity, R.string.import_invalid_file, Toast.LENGTH_LONG).show());
+                        Toast.makeText(activity, errorRes, Toast.LENGTH_LONG).show());
                 return;
             }
 
@@ -98,9 +102,14 @@ public class DbImportManager {
 
     /**
      * Opens the candidate read-only via the raw framework API (not Room) and checks it actually
-     * has the tables/columns this app expects, rather than trusting the file extension.
+     * has the tables/columns this app expects, rather than trusting the file extension. Also
+     * checks the schema version: Room would open a version it has no migration for by silently
+     * dropping all the tables, which would look like a successful import of an empty list.
+     *
+     * @return the message to show if the file can't be imported, or {@link #NO_ERROR}
      */
-    private boolean isValidExport(File candidate) {
+    @StringRes
+    private int findImportError(File candidate) {
         try (SQLiteDatabase db = SQLiteDatabase.openDatabase(
                 candidate.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY)) {
             Set<String> tables = new HashSet<>();
@@ -110,16 +119,28 @@ public class DbImportManager {
                     tables.add(cursor.getString(0));
                 }
             }
-            if (!tables.contains("products") || !tables.contains("barcode_defaults")
-                    || !tables.contains("product_types") || !tables.contains("containers")) {
-                return false;
+            // These two exist in every schema version, so check them before the version itself:
+            // that way an old export is reported as too old, not as an unrelated file.
+            int version = db.getVersion();
+            if (!tables.contains("products") || !tables.contains("barcode_defaults") || version < 1) {
+                return R.string.import_invalid_file;
             }
-            return hasColumns(db, "products", "id", "name", "expiry_date", "open_date", "container", "barcode")
+            if (version > AppDatabase.VERSION) {
+                return R.string.import_version_too_new;
+            }
+            if (version < AppDatabase.OLDEST_MIGRATABLE_VERSION) {
+                return R.string.import_version_too_old;
+            }
+            if (!tables.contains("product_types") || !tables.contains("containers")) {
+                return R.string.import_invalid_file;
+            }
+            boolean hasExpectedColumns = hasColumns(db, "products", "id", "name", "expiry_date", "open_date", "container", "barcode")
                     && hasColumns(db, "barcode_defaults", "barcode", "name", "quantity", "unit")
                     && hasColumns(db, "product_types", "name", "lead_time_days")
                     && hasColumns(db, "containers", "name");
+            return hasExpectedColumns ? NO_ERROR : R.string.import_invalid_file;
         } catch (SQLiteException e) {
-            return false;
+            return R.string.import_invalid_file;
         }
     }
 

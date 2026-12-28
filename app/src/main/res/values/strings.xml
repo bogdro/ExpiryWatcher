@@ -92,6 +92,8 @@
     <string name="export_chooser_title">Export product list</string>
     <string name="export_failed">Export failed: %1$s</string>
     <string name="import_invalid_file">This file is not a valid Expiry Watcher export</string>
+    <string name="import_version_too_new">This file version is too new. Update the app.</string>
+    <string name="import_version_too_old">This file version is too old to import</string>
     <string name="import_confirm_title">Replace current list?</string>
     <string name="import_confirm_message">Importing will replace all %1$d current products with the contents of this file. A backup of your current list will be kept on this device.</string>
     <string name="import_confirm_action">Replace</string>

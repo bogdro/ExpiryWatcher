@@ -43,9 +43,17 @@ import bogdrosoft.expirywatcher.data.entity.Product;
 import bogdrosoft.expirywatcher.data.entity.ProductType;
 import bogdrosoft.expirywatcher.util.Constants;
 
-@Database(entities = {Product.class, BarcodeDefaults.class, ProductType.class, Container.class}, version = 6, exportSchema = false)
+@Database(entities = {Product.class, BarcodeDefaults.class, ProductType.class, Container.class}, version = AppDatabase.VERSION, exportSchema = false)
 @TypeConverters(Converters.class)
 public abstract class AppDatabase extends RoomDatabase {
+
+    public static final int VERSION = 6;
+
+    // The oldest version with an unbroken chain of migrations (below) up to VERSION. Opening
+    // anything older, or newer than VERSION, triggers the destructive fallback, so
+    // DbImportManager rejects such files up front. Raise this only if migrations are dropped;
+    // bumping VERSION without adding a migration means raising this to the new VERSION.
+    public static final int OLDEST_MIGRATABLE_VERSION = 5;
 
     private static volatile AppDatabase instance;
 

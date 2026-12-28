@@ -1,5 +1,14 @@
 2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
+	* ExpiryWatcher 3.0.3
+	  Check the database version of imported files. A file from an
+	  unsupported version could pass the validation and then get all its
+	  data dropped, leaving an empty list after a seemingly successful
+	  import. Files which are too new or too old are now rejected with a
+	  message, before the current list is touched.
+
+2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
 	* ExpiryWatcher 3.0.2
 	  Keep edited notes when using the main list's quick actions. The
 	  product list ignored changes in the notes, so after editing only
