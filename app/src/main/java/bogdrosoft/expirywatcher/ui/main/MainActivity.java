@@ -141,6 +141,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // These settings live in plain SharedPreferences (not LiveData-backed), so pick up any
+        // change made in Settings since we were last visible.
+        int defaultLeadTimeDays = SharedPrefsHelper.getLeadTimeDays(this);
+        adapter.setLeadTimeSettings(typeLeadTimeOverrides, defaultLeadTimeDays);
+        viewModel.setHideExhausted(SharedPrefsHelper.isHideExhaustedProductsEnabled(this));
+        viewModel.refreshDefaultLeadTimeDays(defaultLeadTimeDays);
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
