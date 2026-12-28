@@ -68,20 +68,11 @@ public class MainActivity extends AppCompatActivity {
     private DbImportManager importManager;
     private ProductListAdapter adapter;
     private Map<String, Integer> typeLeadTimeOverrides = new HashMap<>();
-    private boolean searchActive;
 
     // Kept in sync with the DB via LiveData observers so the "Filter" dialog can build its
     // container/type pickers instantly, without a fresh query each time it's opened.
     private List<String> allContainerNames = new ArrayList<>();
     private List<String> allTypeNames = new ArrayList<>();
-    // The filter dialogs are the only source of truth for these (not persisted across restarts,
-    // same as the search text), so plain fields are enough to track the current selection.
-    @Nullable
-    private String currentContainerFilter;
-    @Nullable
-    private String currentTypeFilter;
-    @Nullable
-    private ProductStatusFilter currentStatusFilter;
 
     private final ActivityResultLauncher<String[]> openDocumentLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onImportFilePicked);
@@ -107,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
             int count = products == null ? 0 : products.size();
             boolean empty = count == 0;
             int emptyMessageRes;
-            if (searchActive) {
+            if (!viewModel.getSearchQuery().isEmpty()) {
                 emptyMessageRes = R.string.empty_search_message;
             } else if (isAnyFilterActive()) {
                 emptyMessageRes = R.string.empty_filtered_message;
@@ -168,9 +159,6 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         ProductStatusFilter status = ProductStatusFilter.valueOf(intent.getStringExtra(Constants.EXTRA_STATUS_FILTER));
-        currentContainerFilter = null;
-        currentTypeFilter = null;
-        currentStatusFilter = status;
         viewModel.setContainerFilter(null);
         viewModel.setTypeFilter(null);
         viewModel.setStatusFilter(status);
@@ -178,7 +166,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean isAnyFilterActive() {
-        return currentContainerFilter != null || currentTypeFilter != null || currentStatusFilter != null;
+        return viewModel.getContainerFilter() != null || viewModel.getTypeFilter() != null
+                || viewModel.getStatusFilter() != null;
     }
 
     private void onProductClicked(Product product, View anchorView) {
@@ -255,8 +244,17 @@ public class MainActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
 
-        SearchView searchView = (SearchView) menu.findItem(R.id.action_search).getActionView();
+        MenuItem searchItem = menu.findItem(R.id.action_search);
+        SearchView searchView = (SearchView) searchItem.getActionView();
         searchView.setQueryHint(getString(R.string.search_hint));
+        // The search text outlives this activity being recreated (e.g. on rotation), so show it
+        // again: otherwise the list would stay narrowed down with no visible reason.
+        String searchQuery = viewModel.getSearchQuery();
+        if (!searchQuery.isEmpty()) {
+            searchItem.expandActionView();
+            searchView.setQuery(searchQuery, false);
+            searchView.clearFocus();
+        }
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -265,7 +263,6 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                searchActive = newText != null && !newText.isEmpty();
                 viewModel.setSearchQuery(newText);
                 return true;
             }
@@ -331,6 +328,9 @@ public class MainActivity extends AppCompatActivity {
      * each opening its own single-choice value picker.
      */
     private void showFilterDialog() {
+        String currentContainerFilter = viewModel.getContainerFilter();
+        String currentTypeFilter = viewModel.getTypeFilter();
+        ProductStatusFilter currentStatusFilter = viewModel.getStatusFilter();
         String[] rows = {
                 getString(R.string.filter_row_format, getString(R.string.filter_dimension_container),
                         currentContainerFilter != null ? currentContainerFilter : getString(R.string.filter_value_any)),
@@ -360,9 +360,6 @@ public class MainActivity extends AppCompatActivity {
      * dimensions.
      */
     private void clearFilters() {
-        currentContainerFilter = null;
-        currentTypeFilter = null;
-        currentStatusFilter = null;
         viewModel.setContainerFilter(null);
         viewModel.setTypeFilter(null);
         viewModel.setStatusFilter(null);
@@ -370,6 +367,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showContainerFilterDialog() {
+        String currentContainerFilter = viewModel.getContainerFilter();
         List<String> options = new ArrayList<>();
         options.add(getString(R.string.filter_value_any));
         options.addAll(allContainerNames);
@@ -377,8 +375,7 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.filter_dimension_container)
                 .setSingleChoiceItems(options.toArray(new String[0]), selected, (dialog, which) -> {
-                    currentContainerFilter = which == 0 ? null : options.get(which);
-                    viewModel.setContainerFilter(currentContainerFilter);
+                    viewModel.setContainerFilter(which == 0 ? null : options.get(which));
                     invalidateOptionsMenu();
                     dialog.dismiss();
                 })
@@ -386,6 +383,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showTypeFilterDialog() {
+        String currentTypeFilter = viewModel.getTypeFilter();
         List<String> options = new ArrayList<>();
         options.add(getString(R.string.filter_value_any));
         options.addAll(allTypeNames);
@@ -393,8 +391,7 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.filter_dimension_type)
                 .setSingleChoiceItems(options.toArray(new String[0]), selected, (dialog, which) -> {
-                    currentTypeFilter = which == 0 ? null : options.get(which);
-                    viewModel.setTypeFilter(currentTypeFilter);
+                    viewModel.setTypeFilter(which == 0 ? null : options.get(which));
                     invalidateOptionsMenu();
                     dialog.dismiss();
                 })
@@ -402,6 +399,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showStatusFilterDialog() {
+        ProductStatusFilter currentStatusFilter = viewModel.getStatusFilter();
         String[] options = {
                 getString(R.string.filter_value_any),
                 getString(R.string.status_filter_expired),
@@ -413,8 +411,7 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.filter_dimension_status)
                 .setSingleChoiceItems(options, selected, (dialog, which) -> {
-                    currentStatusFilter = which == 0 ? null : ProductStatusFilter.values()[which - 1];
-                    viewModel.setStatusFilter(currentStatusFilter);
+                    viewModel.setStatusFilter(which == 0 ? null : ProductStatusFilter.values()[which - 1]);
                     invalidateOptionsMenu();
                     dialog.dismiss();
                 })

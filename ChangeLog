@@ -1,5 +1,13 @@
 2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
+	* ExpiryWatcher 3.0.6
+	  Keep showing the active filter and search text on the main list when
+	  the screen is rotated or the system theme changes. Previously, the
+	  list stayed filtered, but the filter icon, the Filter dialog and the
+	  search box didn't show it.
+
+2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
 	* ExpiryWatcher 3.0.5
 	  Keep unsaved changes on the add/edit screen when the screen is
 	  rotated or the system theme changes. Previously, the edited fields

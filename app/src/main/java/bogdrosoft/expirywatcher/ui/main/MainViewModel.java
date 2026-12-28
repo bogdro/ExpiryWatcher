@@ -87,6 +87,33 @@ public class MainViewModel extends AndroidViewModel {
         return products;
     }
 
+    // The current search text and filters. The activity reads them from here instead of keeping
+    // its own copies, which would get lost and out of step with the list on each recreation.
+
+    @NonNull
+    public String getSearchQuery() {
+        Filter current = filter.getValue();
+        return current == null ? "" : current.query;
+    }
+
+    @Nullable
+    public String getContainerFilter() {
+        Filter current = filter.getValue();
+        return current == null ? null : current.containerFilter;
+    }
+
+    @Nullable
+    public String getTypeFilter() {
+        Filter current = filter.getValue();
+        return current == null ? null : current.typeFilter;
+    }
+
+    @Nullable
+    public ProductStatusFilter getStatusFilter() {
+        Filter current = filter.getValue();
+        return current == null ? null : current.statusFilter;
+    }
+
     public void setSearchQuery(String query) {
         Filter current = filter.getValue();
         if (current == null) {
