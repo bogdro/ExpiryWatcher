@@ -24,6 +24,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -73,12 +74,13 @@ public class ManageContainersActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(Container container) {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_delete_container_title)
                 .setMessage(R.string.dialog_delete_container_message)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.deleteContainer(container))
+                .setPositiveButton(R.string.action_delete, (d, which) -> viewModel.deleteContainer(container))
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(this, R.color.delete_color));
     }
 
     private void showEditorDialog(@Nullable Container existing) {

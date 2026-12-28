@@ -1,3 +1,9 @@
+2026-12-29      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
+	* ExpiryWatcher 3.0.7
+	  Show the "Delete" button in red when deleting product types and
+	  containers, like in the other delete confirmations.
+
 2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
 	* ExpiryWatcher 3.0.6

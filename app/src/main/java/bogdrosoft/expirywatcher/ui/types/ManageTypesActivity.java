@@ -24,6 +24,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -74,12 +75,13 @@ public class ManageTypesActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(ProductType type) {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_delete_type_title)
                 .setMessage(R.string.dialog_delete_type_message)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.deleteType(type))
+                .setPositiveButton(R.string.action_delete, (d, which) -> viewModel.deleteType(type))
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(this, R.color.delete_color));
     }
 
     private void showEditorDialog(@Nullable ProductType existing) {
