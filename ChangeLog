@@ -1,5 +1,13 @@
 2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
+	* ExpiryWatcher 3.0.4
+	  Don't bring back deleted or renamed default types and containers.
+	  The default lists were added again on each start of the application.
+	  Now they are added only when the database is created or reset.
+	  Importing a file no longer adds the defaults to its lists, either.
+
+2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
 	* ExpiryWatcher 3.0.3
 	  Check the database version of imported files. A file from an
 	  unsupported version could pass the validation and then get all its

@@ -105,16 +105,34 @@ public abstract class AppDatabase extends RoomDatabase {
                 // migration above (there was no prior release to preserve data for until now).
                 .fallbackToDestructiveMigration()
                 .addCallback(new Callback() {
-                    // Seeding here (rather than onCreate()) is deliberate: onCreate() only fires
-                    // for a truly brand-new database file. fallbackToDestructiveMigration()'s
-                    // upgrade path drops and recreates tables on an *existing* file without going
-                    // through onCreate(), so an in-place app update would otherwise leave the new
-                    // product_types/containers tables empty. onOpen() fires every time (fresh
-                    // create, post-migration, and every normal open after that), and
-                    // CONFLICT_IGNORE makes re-running it on an already-seeded db a no-op.
+                    // Seed the default types/containers only when their tables were just created,
+                    // not on every open: otherwise the defaults which the user deleted or renamed
+                    // would come back. "Just created" means a brand-new file (onCreate()) or
+                    // fallbackToDestructiveMigration() recreating the tables of an existing one,
+                    // which doesn't go through onCreate(). The latter's callback fires after the
+                    // old tables are dropped but before the new ones exist, so the inserting
+                    // itself has to wait until onOpen(), which always follows.
+                    private boolean seedNeeded;
+
+                    @Override
+                    public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                        super.onCreate(db);
+                        seedNeeded = true;
+                    }
+
+                    @Override
+                    public void onDestructiveMigration(@NonNull SupportSQLiteDatabase db) {
+                        super.onDestructiveMigration(db);
+                        seedNeeded = true;
+                    }
+
                     @Override
                     public void onOpen(@NonNull SupportSQLiteDatabase db) {
                         super.onOpen(db);
+                        if (!seedNeeded) {
+                            return;
+                        }
+                        seedNeeded = false;
                         for (String name : DEFAULT_TYPE_NAMES) {
                             ContentValues values = new ContentValues();
                             values.put("name", name);
