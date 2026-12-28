@@ -31,6 +31,7 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -52,6 +53,14 @@ public class AddEditActivity extends AppCompatActivity {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
 
+    private static final String STATE_FIELDS_LOADED = "fields_loaded";
+    private static final String STATE_TYPE = "type";
+    private static final String STATE_UNIT = "unit";
+    private static final String STATE_CONTAINER = "container";
+    private static final String STATE_EXPIRY_DATE = "expiry_date";
+    private static final String STATE_OPEN_DATE = "open_date";
+    private static final String STATE_PREFILL_HINT_VISIBLE = "prefill_hint_visible";
+
     private ActivityAddEditBinding binding;
     private AddEditViewModel viewModel;
 
@@ -62,6 +71,10 @@ public class AddEditActivity extends AppCompatActivity {
     private LocalDate selectedExpiryDate;
     @Nullable
     private LocalDate selectedOpenDate;
+    // Whether the product being edited/duplicated was already copied into the fields. That must
+    // happen only once: the product is delivered again after the activity is recreated (e.g. on
+    // rotation) and on each change in the database, which would overwrite the user's edits.
+    private boolean fieldsLoaded;
 
     private final BarcodeScanHelper scanHelper = new BarcodeScanHelper(this, this::onBarcodeScanned);
 
@@ -78,6 +91,14 @@ public class AddEditActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAddEditBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        fieldsLoaded = savedInstanceState != null && savedInstanceState.getBoolean(STATE_FIELDS_LOADED);
+
+        // Saved and restored by hand instead (see onRestoreInstanceState()): the automatic way
+        // sets the text with filtering on, which would leave only the matching entries in the
+        // dropdown.
+        binding.editType.setSaveEnabled(false);
+        binding.editUnit.setSaveEnabled(false);
+        binding.editContainer.setSaveEnabled(false);
 
         setSupportActionBar(binding.toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -182,6 +203,34 @@ public class AddEditActivity extends AppCompatActivity {
         binding.buttonSave.setOnClickListener(v -> onSaveClicked());
     }
 
+    // The plain text fields are saved and restored by the framework; only the rest is done here.
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_FIELDS_LOADED, fieldsLoaded);
+        outState.putString(STATE_TYPE, binding.editType.getText().toString());
+        outState.putString(STATE_UNIT, binding.editUnit.getText().toString());
+        outState.putString(STATE_CONTAINER, binding.editContainer.getText().toString());
+        outState.putString(STATE_EXPIRY_DATE, selectedExpiryDate != null ? selectedExpiryDate.toString() : null);
+        outState.putString(STATE_OPEN_DATE, selectedOpenDate != null ? selectedOpenDate.toString() : null);
+        outState.putBoolean(STATE_PREFILL_HINT_VISIBLE,
+                binding.textBarcodePrefillHint.getVisibility() == View.VISIBLE);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        binding.editType.setText(savedInstanceState.getString(STATE_TYPE), false);
+        binding.editUnit.setText(savedInstanceState.getString(STATE_UNIT), false);
+        binding.editContainer.setText(savedInstanceState.getString(STATE_CONTAINER), false);
+        String expiryDate = savedInstanceState.getString(STATE_EXPIRY_DATE);
+        selectedExpiryDate = expiryDate != null ? LocalDate.parse(expiryDate) : null;
+        String openDate = savedInstanceState.getString(STATE_OPEN_DATE);
+        selectedOpenDate = openDate != null ? LocalDate.parse(openDate) : null;
+        binding.textBarcodePrefillHint.setVisibility(
+                savedInstanceState.getBoolean(STATE_PREFILL_HINT_VISIBLE) ? View.VISIBLE : View.GONE);
+    }
+
     /**
      * The expiry-date field and the scan button are not text inputs, so tapping them doesn't
      * naturally move focus (and hide the keyboard) away from whichever EditText was focused
@@ -204,6 +253,10 @@ public class AddEditActivity extends AppCompatActivity {
             return;
         }
         currentProduct = product;
+        if (fieldsLoaded) {
+            return;
+        }
+        fieldsLoaded = true;
         binding.editName.setText(product.name);
         binding.editType.setText(product.type, false);
         binding.editQuantity.setText(String.valueOf(product.quantity));
@@ -224,9 +277,10 @@ public class AddEditActivity extends AppCompatActivity {
      * item being duplicated, so it's left empty for the new one to be opened fresh.
      */
     private void populateFieldsForDuplicate(@Nullable Product product) {
-        if (product == null) {
+        if (product == null || fieldsLoaded) {
             return;
         }
+        fieldsLoaded = true;
         binding.editName.setText(product.name);
         binding.editType.setText(product.type, false);
         binding.editQuantity.setText(String.valueOf(product.quantity));

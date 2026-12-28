@@ -1,5 +1,13 @@
 2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
+	* ExpiryWatcher 3.0.5
+	  Keep unsaved changes on the add/edit screen when the screen is
+	  rotated or the system theme changes. Previously, the edited fields
+	  went back to their saved values and the dates chosen for a new
+	  product were lost.
+
+2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
 	* ExpiryWatcher 3.0.4
 	  Don't bring back deleted or renamed default types and containers.
 	  The default lists were added again on each start of the application.
