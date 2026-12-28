@@ -1,3 +1,19 @@
+2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
+	* ExpiryWatcher 3.0.2
+	  Keep edited notes when using the main list's quick actions. The
+	  product list ignored changes in the notes, so after editing only
+	  the notes of a product, "Mark as opened" and "Set quantity to 0"
+	  could save the old notes over the new ones.
+
+2026-12-28      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
+	* ExpiryWatcher 3.0.1
+	  Apply changed settings when returning to the main list. Changes to
+	  "Hide exhausted products" and the default reminder lead time only
+	  took effect after the main screen was recreated. The list contents,
+	  card colors and status filter follow the current settings again.
+
 2026-08-05      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
 	* ExpiryWatcher 3.0.0

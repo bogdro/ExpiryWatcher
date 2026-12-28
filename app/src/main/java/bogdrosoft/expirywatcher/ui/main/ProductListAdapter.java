@@ -86,7 +86,11 @@ public class ProductListAdapter extends ListAdapter<Product, ProductListAdapter.
                     && Objects.equals(oldItem.container, newItem.container)
                     && oldItem.expiryDate.equals(newItem.expiryDate)
                     && Objects.equals(oldItem.openDate, newItem.openDate)
-                    && Objects.equals(oldItem.barcode, newItem.barcode);
+                    && Objects.equals(oldItem.barcode, newItem.barcode)
+                    // Not displayed, but still compared: a row that isn't re-bound keeps the old
+                    // Product in its click listener, and "Mark as opened"/"Set quantity to 0"
+                    // would then save the old notes over the new ones.
+                    && Objects.equals(oldItem.notes, newItem.notes);
         }
     };
 
