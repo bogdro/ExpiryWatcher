@@ -1,3 +1,10 @@
+2026-12-30      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
+	* ExpiryWatcher 3.2.0
+	  Show a checkmark and "Enabled" in Settings when notifications are
+	  on. When just the "Expiry reminders" category is switched off in the
+	  system settings, show notifications as disabled.
+
 2026-12-29      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
 	* ExpiryWatcher 3.1.0

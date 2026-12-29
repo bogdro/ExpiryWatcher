@@ -23,11 +23,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.DateFormat;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.app.NotificationManagerCompat;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -141,8 +141,9 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void updateNotificationStatusUi() {
-        boolean enabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
-        binding.textNotificationsSummary.setVisibility(enabled ? android.view.View.GONE : android.view.View.VISIBLE);
-        binding.buttonOpenNotificationSettings.setVisibility(enabled ? android.view.View.GONE : android.view.View.VISIBLE);
+        boolean enabled = NotificationHelper.areNotificationsEnabled(this);
+        binding.textNotificationsEnabled.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        binding.textNotificationsSummary.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        binding.buttonOpenNotificationSettings.setVisibility(enabled ? View.GONE : View.VISIBLE);
     }
 }

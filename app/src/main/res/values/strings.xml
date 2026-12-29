@@ -112,6 +112,7 @@
     <string name="pref_reminder_time_summary">The daily expiry check notification will be sent around this time</string>
     <string name="pref_notifications_title">Enable notifications</string>
     <string name="pref_notifications_summary">Notifications are currently disabled in system settings</string>
+    <string name="pref_notifications_enabled">Enabled</string>
     <string name="pref_notify_expired_title">Notify about expired products</string>
     <string name="pref_notify_expired_summary">Get a separate notification for products already past their expiry date</string>
     <string name="pref_notify_expiring_soon_title">Notify about upcoming expiry</string>

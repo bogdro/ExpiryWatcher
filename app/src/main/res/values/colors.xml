@@ -16,6 +16,10 @@
          dialog_button_color. -->
     <color name="delete_color">#D32F2F</color>
 
+    <!-- Green for the "Enabled" status in Settings; lighter in dark mode, for the same reason as
+         dialog_button_color. -->
+    <color name="enabled_color">@color/primary</color>
+
     <color name="status_expired">#C62828</color>
     <color name="status_soon">#EF6C00</color>
     <color name="status_ok">#424242</color>

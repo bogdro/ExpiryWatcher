@@ -133,6 +133,20 @@
             android:textAppearance="?attr/textAppearanceSubtitle1" />
 
         <TextView
+            android:id="@+id/text_notifications_enabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:text="@string/pref_notifications_enabled"
+            android:textAppearance="?attr/textAppearanceBody2"
+            android:textColor="@color/enabled_color"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_check"
+            tools:visibility="visible" />
+
+        <TextView
             android:id="@+id/text_notifications_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

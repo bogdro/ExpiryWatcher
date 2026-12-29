@@ -55,6 +55,19 @@ public final class NotificationHelper {
         manager.createNotificationChannel(channel);
     }
 
+    /**
+     * Whether the reminders can be shown: the system settings allow turning off either all of
+     * the app's notifications or just the reminder channel.
+     */
+    public static boolean areNotificationsEnabled(Context context) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            return false;
+        }
+        NotificationChannel channel = context.getSystemService(NotificationManager.class)
+                .getNotificationChannel(Constants.NOTIFICATION_CHANNEL_ID);
+        return channel == null || channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
+
     public static void showExpiredSummary(Context context, List<Product> expiredProducts) {
         showSummary(context, expiredProducts, Constants.NOTIFICATION_ID_EXPIRED_SUMMARY,
                 R.string.notification_title_expired_single, R.string.notification_title_expired_plural,
