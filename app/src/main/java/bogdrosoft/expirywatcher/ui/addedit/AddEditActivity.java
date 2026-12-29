@@ -22,6 +22,7 @@ import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -33,10 +34,13 @@ import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -358,13 +362,13 @@ public class AddEditActivity extends AppCompatActivity {
         String notes = text(binding.editNotes);
 
         if (name.isEmpty()) {
-            binding.layoutName.setError(getString(R.string.error_name_required));
+            showError(binding.layoutName, R.string.error_name_required);
             return;
         }
         binding.layoutName.setError(null);
 
         if (type.isEmpty()) {
-            binding.layoutType.setError(getString(R.string.error_type_required));
+            showError(binding.layoutType, R.string.error_type_required);
             return;
         }
         binding.layoutType.setError(null);
@@ -376,13 +380,13 @@ public class AddEditActivity extends AppCompatActivity {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException e) {
-            binding.layoutQuantity.setError(getString(R.string.error_quantity_invalid));
+            showError(binding.layoutQuantity, R.string.error_quantity_invalid);
             return;
         }
         binding.layoutQuantity.setError(null);
 
         if (selectedExpiryDate == null) {
-            binding.layoutExpiryDate.setError(getString(R.string.error_expiry_required));
+            showError(binding.layoutExpiryDate, R.string.error_expiry_required);
             return;
         }
         binding.layoutExpiryDate.setError(null);
@@ -409,21 +413,37 @@ public class AddEditActivity extends AppCompatActivity {
         finish();
     }
 
+    /**
+     * Shows the error and scrolls to its field, which may be off the screen: Save can be tapped
+     * both in the toolbar and below the last field.
+     */
+    private void showError(TextInputLayout layout, @StringRes int message) {
+        layout.setError(getString(message));
+        // Posted, so that the height already includes the error text.
+        layout.post(() -> layout.requestRectangleOnScreen(
+                new Rect(0, 0, layout.getWidth(), layout.getHeight())));
+    }
+
     private static String text(android.widget.TextView view) {
         return view.getText() == null ? "" : view.getText().toString().trim();
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        if (!viewModel.isNew()) {
-            getMenuInflater().inflate(R.menu.menu_add_edit, menu);
-        }
+        getMenuInflater().inflate(R.menu.menu_add_edit, menu);
+        // Only a product that's already saved can be duplicated or deleted.
+        boolean isSaved = !viewModel.isNew();
+        menu.findItem(R.id.action_duplicate).setVisible(isSaved);
+        menu.findItem(R.id.action_delete).setVisible(isSaved);
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_delete) {
+        if (item.getItemId() == R.id.action_save) {
+            onSaveClicked();
+            return true;
+        } else if (item.getItemId() == R.id.action_delete) {
             confirmDelete();
             return true;
         } else if (item.getItemId() == R.id.action_duplicate) {
