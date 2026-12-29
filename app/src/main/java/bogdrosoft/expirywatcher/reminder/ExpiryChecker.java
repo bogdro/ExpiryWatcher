@@ -20,10 +20,6 @@ package bogdrosoft.expirywatcher.reminder;
 
 import android.content.Context;
 
-import androidx.annotation.NonNull;
-import androidx.work.Worker;
-import androidx.work.WorkerParameters;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,22 +32,21 @@ import bogdrosoft.expirywatcher.data.entity.ProductType;
 import bogdrosoft.expirywatcher.util.SharedPrefsHelper;
 
 /**
- * Runs roughly once a day (see {@link ReminderScheduler}) and posts up to two summary
+ * Runs once a day (see {@link ReminderScheduler}) and posts up to two summary
  * notifications, one for already-overdue products and one for products expiring within their
  * effective lead time (a product type's own override if it has one, otherwise the global
  * default). Each category is independently toggleable in Settings; already-overdue items keep
  * surfacing until deleted/renewed.
  */
-public class ExpiryCheckWorker extends Worker {
+public final class ExpiryChecker {
 
-    public ExpiryCheckWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
-        super(context, workerParams);
+    private ExpiryChecker() {
     }
 
-    @NonNull
-    @Override
-    public Result doWork() {
-        Context context = getApplicationContext();
+    /**
+     * Reads the database, so it must not be called on the main thread.
+     */
+    public static void check(Context context) {
         AppDatabase db = AppDatabase.getInstance(context);
         int defaultLeadTimeDays = SharedPrefsHelper.getLeadTimeDays(context);
 
@@ -91,7 +86,5 @@ public class ExpiryCheckWorker extends Worker {
         } else {
             NotificationHelper.cancelExpiringSoonSummary(context);
         }
-
-        return Result.success();
     }
 }

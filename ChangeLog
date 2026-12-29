@@ -1,5 +1,14 @@
 2026-12-29      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
 
+	* ExpiryWatcher 3.0.8
+	  Fix notifications arriving hours late when the phone is idle: the
+	  daily check now uses an alarm instead of a background job. The
+	  alarm is set again after a restart, an app update and a clock or
+	  time zone change. A reminder missed because the phone was off
+	  comes soon after the phone is switched on.
+
+2026-12-29      Bogdan Drozdowski <bogdro #at# users . sourceforge . net>
+
 	* ExpiryWatcher 3.0.7
 	  Show the "Delete" button in red when deleting product types and
 	  containers, like in the other delete confirmations.

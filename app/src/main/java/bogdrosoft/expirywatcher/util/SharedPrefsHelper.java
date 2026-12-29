@@ -49,6 +49,14 @@ public final class SharedPrefsHelper {
                 .apply();
     }
 
+    public static long getNextReminderAt(Context context) {
+        return prefs(context).getLong(Constants.PREF_NEXT_REMINDER_AT, 0);
+    }
+
+    public static void setNextReminderAt(Context context, long epochMillis) {
+        prefs(context).edit().putLong(Constants.PREF_NEXT_REMINDER_AT, epochMillis).apply();
+    }
+
     public static boolean isScanSoundEnabled(Context context) {
         return prefs(context).getBoolean(Constants.PREF_SCAN_SOUND_ENABLED, Constants.DEFAULT_SCAN_SOUND_ENABLED);
     }

@@ -250,7 +250,7 @@ public class MainViewModel extends AndroidViewModel {
 
     /**
      * Per-type expiry reminder lead time overrides, keyed by type name, for coloring the list
-     * by expiry status the same way {@code ExpiryCheckWorker} decides what's "expiring soon".
+     * by expiry status the same way {@code ExpiryChecker} decides what's "expiring soon".
      * Types with no override (null leadTimeDays) are left out; the caller falls back to the
      * global default lead time for those.
      */

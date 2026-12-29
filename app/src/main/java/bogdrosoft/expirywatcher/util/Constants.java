@@ -32,6 +32,9 @@ public final class Constants {
     public static final int DEFAULT_REMINDER_HOUR = 9;
     public static final String PREF_REMINDER_MINUTE = "reminder_minute";
     public static final int DEFAULT_REMINDER_MINUTE = 0;
+    // When the next expiry check is due (epoch millis), as last set by ReminderScheduler.
+    public static final String PREF_NEXT_REMINDER_AT = "next_reminder_at";
+
     public static final String PREF_ASKED_NOTIFICATION_PERMISSION = "asked_notification_permission";
     public static final String PREF_SCAN_SOUND_ENABLED = "scan_sound_enabled";
     public static final boolean DEFAULT_SCAN_SOUND_ENABLED = true;

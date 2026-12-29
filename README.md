@@ -27,7 +27,7 @@ Project homepage: <https://expirywatcher.sourceforge.io/>.
 - MVVM: Activity/Fragment + ViewModel + LiveData + Repository
 - [Room](https://developer.android.com/training/data-storage/room) for persistence
   (also doubles as the export/import file format — see below)
-- [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) for
+- [AlarmManager](https://developer.android.com/develop/background-work/services/alarms) for
   the daily expiry check
 - [zxing-android-embedded](https://github.com/journeyapps/zxing-android-embedded) for barcode
   scanning (no Google Play Services dependency)
@@ -62,7 +62,7 @@ app/src/main/java/bogdrosoft/expirywatcher/
   ui/settings/      Reminder lead-time and notification settings
   scan/             Barcode scanning helper (ZXing + CAMERA permission flow)
   export/           SQLite export (share sheet) and import (validate/backup/swap/rollback)
-  reminder/         WorkManager expiry check, notifications, permission handling
+  reminder/         Daily expiry check alarm, notifications, permission handling
   util/             Shared constants and SharedPreferences helpers
 ```
 

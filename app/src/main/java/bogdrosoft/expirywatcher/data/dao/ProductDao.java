@@ -81,7 +81,7 @@ public interface ProductDao {
     LiveData<List<Product>> searchByName(String query, boolean hideExhausted, int sortMode,
             String containerFilter, String typeFilter, int statusFilter, long todayEpochDay, int defaultLeadTimeDays);
 
-    // Synchronous twin of searchByName(""): used by ExpiryCheckWorker, which needs to
+    // Synchronous twin of searchByName(""): used by ExpiryChecker, which needs to
     // filter by each product's own effective (possibly type-overridden) lead time rather than
     // a single SQL threshold, and by DAO tests where asserting on a LiveData emission would
     // otherwise need extra test-only infrastructure.
